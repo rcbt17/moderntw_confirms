@@ -3,7 +3,7 @@ name: Ruby
 on:
   push:
     branches:
-      - master
+      - main
 
   pull_request:
 
@@ -12,9 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     name: Ruby ${{ matrix.ruby }}
     strategy:
+      fail-fast: false
       matrix:
         ruby:
-          - '3.3.2'
+          - '3.3'
+          - '3.4'
 
     steps:
     - uses: actions/checkout@v4
@@ -23,5 +25,6 @@ jobs:
       with:
         ruby-version: ${{ matrix.ruby }}
         bundler-cache: true
-    - name: Run the default task
+    # The browser specs use the Chrome that ships on the runner.
+    - name: Run the specs and RuboCop
       run: bundle exec rake

@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require "rails/generators"
 
 module ModerntwConfirms
@@ -5,46 +7,41 @@ module ModerntwConfirms
     class InstallGenerator < Rails::Generators::Base
       source_root File.expand_path("templates", __dir__)
 
-      desc "Install ModerntwConfirms and configure your application"
+      desc "Copies the confirm modal into the app and loads its JavaScript"
+
+      SCRIPT = File.expand_path("../../../../vendor/assets/javascripts/moderntw_confirms.js", __dir__)
+      RENDER_LINE = "<%= render 'shared/moderntw_confirms_modal' %>"
+
+      IMPORTMAP = "config/importmap.rb"
+      IMPORTMAP_ENTRY = "app/javascript/application.js"
+      WEBPACKER_ENTRY = "app/javascript/packs/application.js"
+      BUNDLER_ENTRY = "app/javascript/application.js"
+      SPROCKETS_ENTRY = "app/assets/javascripts/application.js"
+      LAYOUT = "app/views/layouts/application.html.erb"
 
       def install_javascript
-        if using_importmap?
+        if app_file?(IMPORTMAP) && app_file?(IMPORTMAP_ENTRY)
           install_with_importmap
-        elsif using_webpacker?
-          install_with_webpacker
+        elsif app_file?(WEBPACKER_ENTRY)
+          install_with_bundler(WEBPACKER_ENTRY, 'import "../moderntw_confirms"')
+        elsif app_file?("package.json") && app_file?(BUNDLER_ENTRY)
+          install_with_bundler(BUNDLER_ENTRY, 'import "./moderntw_confirms"')
+        elsif app_file?(SPROCKETS_ENTRY)
+          install_with_sprockets
         else
-          install_with_asset_pipeline
+          @javascript_skipped = true
         end
       end
 
       def copy_modal_partial
-        say "Copying modal partial", :green
         copy_file "_moderntw_confirms_modal.html.erb", "app/views/shared/_moderntw_confirms_modal.html.erb"
       end
 
       def add_modal_to_layout
-        say "Adding modal to application layout", :green
-
-        layout_file = "app/views/layouts/application.html.erb"
-        if File.exist?(Rails.root.join(layout_file))
-          insert_into_file layout_file, before: "</body>" do
-            "\n    <%= render 'shared/moderntw_confirms_modal' %>\n  "
-          end
+        if app_file?(LAYOUT)
+          insert_into_file LAYOUT, "  #{RENDER_LINE}\n  ", before: "</body>"
         else
-          say "Please add <%= render 'shared/moderntw_confirms_modal' %> before </body> in your layout", :yellow
-        end
-      end
-
-      def add_stimulus_controller
-        if using_stimulus?
-          say "Adding Stimulus controller for ModerntwConfirms", :green
-          append_to_file "app/javascript/controllers/index.js" do
-            <<~JS
-
-              import ConfirmModalController from "moderntw_confirms/confirm_modal_controller"
-              application.register("moderntw-confirms", ConfirmModalController)
-            JS
-          end
+          @layout_skipped = true
         end
       end
 
@@ -52,73 +49,80 @@ module ModerntwConfirms
         template "moderntw_confirms.rb", "config/initializers/moderntw_confirms.rb"
       end
 
-      def display_post_install_message
-        say "\n  ModerntwConfirms has been installed successfully! 🎉", :green
-        say "\n  Next steps:", :yellow
-        say "  1. Make sure Tailwind CSS is installed and configured in your app"
-        say "  2. Restart your Rails server"
-        say "  3. All your data-confirm attributes will now use beautiful modals!"
-        say "\n  Configuration:", :yellow
-        say "  Edit config/initializers/moderntw_confirms.rb to customize modal styles"
-        say "\n  Usage:", :yellow
-        say "  Just use data-confirm as usual:"
-        say '  <%= link_to "Delete", item_path(@item), method: :delete, data: { confirm: "Are you sure?" } %>'
-        say "\n"
+      def show_next_steps
+        say ""
+        say "moderntw_confirms is installed."
+        notes.each { |lines| say "\n#{lines.join("\n")}" }
+        say ""
       end
 
       private
 
-      def using_importmap?
-        Rails.root.join("config", "importmap.rb").exist?
+      def app_file?(path)
+        File.exist?(File.join(destination_root, path))
       end
 
-      def using_webpacker?
-        defined?(Webpacker)
+      def notes
+        [javascript_note, copied_script_note, layout_note, usage_note].compact
       end
 
-      def using_stimulus?
-        Rails.root.join("app", "javascript", "controllers").exist?
+      def javascript_note
+        return unless @javascript_skipped
+
+        ["No JavaScript entry point was found, so the script was not loaded.",
+         "Copy it into your JavaScript folder and import it from your entry point:",
+         "  #{SCRIPT}"]
+      end
+
+      def copied_script_note
+        return unless @copied_script
+
+        ["The script was copied to app/javascript/moderntw_confirms.js because a",
+         "bundler cannot read it from the gem. Run this generator again after",
+         "upgrading the gem to refresh the copy."]
+      end
+
+      def layout_note
+        return unless @layout_skipped
+
+        ["#{LAYOUT} was not found.",
+         "Add this line before </body> in your layout:",
+         "  #{RENDER_LINE}"]
+      end
+
+      def usage_note
+        ["Tailwind CSS has to be set up in the app. Restart the server, then use",
+         "confirms as usual:",
+         "",
+         '  <%= link_to "Delete", item_path(@item),',
+         '        data: { turbo_method: :delete, turbo_confirm: "Delete this item?" } %>']
       end
 
       def install_with_importmap
-        say "Installing ModerntwConfirms with importmap", :green
-        append_to_file "config/importmap.rb" do
-          <<~RUBY
+        append_to_file IMPORTMAP, <<~RUBY
 
-            # ModerntwConfirms
-            pin "moderntw_confirms", to: "moderntw_confirms.js"
-            pin "moderntw_confirms/confirm_modal_controller", to: "moderntw_confirms/confirm_modal_controller.js"
-          RUBY
-        end
+          pin "moderntw_confirms", to: "moderntw_confirms.js"
+        RUBY
 
-        append_to_file "app/javascript/application.js" do
-          <<~JS
+        append_to_file IMPORTMAP_ENTRY, <<~JS
 
-            // ModerntwConfirms - Replace browser confirms with Tailwind modals
-            import "moderntw_confirms"
-          JS
-        end
+          import "moderntw_confirms"
+        JS
       end
 
-      def install_with_webpacker
-        say "Installing ModerntwConfirms with Webpacker", :green
-        append_to_file "app/javascript/packs/application.js" do
-          <<~JS
-
-            // ModerntwConfirms - Replace browser confirms with Tailwind modals
-            require("moderntw_confirms")
-          JS
-        end
+      # esbuild, Bun, Rollup and Webpack cannot see files inside a gem, so the
+      # script is copied next to the app's own JavaScript.
+      def install_with_bundler(entry, import_line)
+        create_file "app/javascript/moderntw_confirms.js", File.read(SCRIPT)
+        append_to_file entry, "\n#{import_line}\n"
+        @copied_script = true
       end
 
-      def install_with_asset_pipeline
-        say "Installing ModerntwConfirms with Asset Pipeline", :green
-        append_to_file "app/assets/javascripts/application.js" do
-          <<~JS
+      def install_with_sprockets
+        append_to_file SPROCKETS_ENTRY, <<~JS
 
-            //= require moderntw_confirms
-          JS
-        end
+          //= require moderntw_confirms
+        JS
       end
     end
   end

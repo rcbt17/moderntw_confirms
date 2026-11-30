@@ -1,70 +1,126 @@
+<%# Copied here by `rails generate moderntw_confirms:install`. This file is
+    yours to edit. The README lists the attributes the script looks for and
+    the CSS variables that set the colours. %>
 <% config = ModerntwConfirms.config %>
-<% enable_on_mobile = config.enable_on_mobile %>
 
 <div id="moderntw-confirm-modal"
      class="hidden fixed inset-0 z-[99999] overflow-y-auto"
-     aria-labelledby="moderntw-modal-title"
+     role="alertdialog"
      aria-modal="true"
-     role="dialog"
+     aria-labelledby="moderntw-modal-title"
+     aria-describedby="moderntw-modal-message"
      data-turbo-permanent
-     data-enable-on-mobile="<%= enable_on_mobile %>">
+     data-theme="<%= config.theme %>"
+     data-enable-on-mobile="<%= config.enable_on_mobile %>">
 
   <div class="fixed inset-0" data-modal-backdrop>
-    <div class="absolute inset-0 bg-gray-900/40 backdrop-blur-sm"></div>
+    <div class="absolute inset-0 bg-[color:var(--mtc-backdrop)] backdrop-blur-sm"></div>
   </div>
 
   <div class="fixed inset-0 overflow-y-auto">
     <div class="flex min-h-full items-center justify-center p-4">
 
-      <div class="relative w-full max-w-md transform rounded-2xl bg-white p-0 text-left shadow-2xl transition-all"
+      <div class="relative w-full max-w-md transform rounded-[var(--mtc-radius)] bg-[color:var(--mtc-surface)] p-6 text-left shadow-2xl"
            data-modal-panel>
 
-        <div class="p-6">
-          <div class="flex items-start space-x-4">
-            <div class="flex-shrink-0">
-              <div class="flex h-12 w-12 items-center justify-center rounded-full bg-blue-50" data-modal-icon-wrapper>
-                <svg data-modal-icon="info" class="h-6 w-6 text-blue-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <svg data-modal-icon="danger" class="hidden h-6 w-6 text-red-600" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                </svg>
-              </div>
-            </div>
-
-            <div class="flex-1 pt-1">
-              <h3 class="text-lg font-semibold leading-6 text-gray-900" id="moderntw-modal-title" data-modal-title>
-                Confirmation Required
-              </h3>
-              <div class="mt-2">
-                <p class="text-sm text-gray-600" data-modal-message>
-                  Are you sure you want to continue with this action?
-                </p>
-              </div>
-            </div>
+        <div class="flex items-start space-x-4">
+          <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-[color:var(--mtc-tone-soft)] text-[color:var(--mtc-tone)]"
+               data-modal-icon-wrapper>
+            <svg data-modal-icon="info" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <svg data-modal-icon="danger" class="hidden h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
           </div>
 
-          <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-            <button type="button"
-                    data-modal-cancel
-                    class="inline-flex w-full justify-center rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 sm:w-auto">
-              Cancel
-            </button>
-            <button type="button"
-                    data-modal-confirm
-                    class="inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 sm:w-auto"
-                    data-confirm-default-class="inline-flex w-full justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 sm:w-auto"
-                    data-confirm-danger-class="inline-flex w-full justify-center rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-red-500 focus:outline-none focus:ring-2 focus:ring-red-600 focus:ring-offset-2 sm:w-auto">
-              Confirm
-            </button>
+          <div class="flex-1 pt-1">
+            <h2 class="text-lg font-semibold leading-6 text-[color:var(--mtc-text)]"
+                id="moderntw-modal-title"
+                data-modal-title
+                data-title-default="<%= t("moderntw_confirms.title", default: "Confirmation Required") %>"
+                data-title-danger="<%= t("moderntw_confirms.danger_title", default: "Are you absolutely sure?") %>">
+              <%= t("moderntw_confirms.title", default: "Confirmation Required") %>
+            </h2>
+            <p class="mt-2 text-sm text-[color:var(--mtc-muted)]" id="moderntw-modal-message" data-modal-message></p>
           </div>
+        </div>
+
+        <div class="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button type="button"
+                  data-modal-cancel
+                  class="inline-flex w-full justify-center rounded-[var(--mtc-button-radius)] border border-[color:var(--mtc-border)] bg-[color:var(--mtc-surface)] px-4 py-2.5 text-sm font-semibold text-[color:var(--mtc-text)] shadow-sm hover:bg-[color:var(--mtc-hover)] focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[color:var(--mtc-muted)] sm:w-auto">
+            <%= t("moderntw_confirms.cancel", default: "Cancel") %>
+          </button>
+          <button type="button"
+                  data-modal-confirm
+                  class="inline-flex w-full justify-center rounded-[var(--mtc-button-radius)] bg-[color:var(--mtc-tone)] px-4 py-2.5 text-sm font-semibold text-[color:var(--mtc-on-tone)] shadow-sm hover:brightness-90 focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-[color:var(--mtc-tone)] sm:w-auto">
+            <%= t("moderntw_confirms.confirm", default: "Confirm") %>
+          </button>
         </div>
       </div>
     </div>
   </div>
 </div>
 
-<style>
+<style<% if respond_to?(:content_security_policy_nonce) && content_security_policy_nonce %> nonce="<%= content_security_policy_nonce %>"<% end %>>
+  /*
+    Colours. Set any --moderntw-* variable in your own CSS to override one.
+    The --mtc-* names are what the classes above use. --mtc-auto-* are set
+    by the script when it matches the page.
+  */
+  #moderntw-confirm-modal {
+    --mtc-surface: var(--moderntw-surface, #ffffff);
+    --mtc-text: var(--moderntw-text, #111827);
+    --mtc-muted: var(--moderntw-muted, #4b5563);
+    --mtc-border: var(--moderntw-border, #d1d5db);
+    --mtc-hover: var(--moderntw-hover, #f3f4f6);
+    --mtc-backdrop: var(--moderntw-backdrop, rgba(17, 24, 39, 0.4));
+    --mtc-radius: var(--moderntw-radius, 1rem);
+    --mtc-button-radius: var(--moderntw-button-radius, 0.75rem);
+    --mtc-accent: var(--moderntw-accent, var(--mtc-auto-accent, #2563eb));
+    --mtc-danger: var(--moderntw-danger, var(--mtc-auto-danger, #dc2626));
+    --mtc-tone: var(--mtc-accent);
+    --mtc-on-tone: var(--mtc-auto-on-tone, #ffffff);
+    --mtc-tone-soft: rgba(37, 99, 235, 0.1);
+  }
+
+  #moderntw-confirm-modal[data-theme-applied="dark"] {
+    --mtc-surface: var(--moderntw-surface, #1f2937);
+    --mtc-text: var(--moderntw-text, #f9fafb);
+    --mtc-muted: var(--moderntw-muted, #d1d5db);
+    --mtc-border: var(--moderntw-border, #4b5563);
+    --mtc-hover: var(--moderntw-hover, #374151);
+    --mtc-backdrop: var(--moderntw-backdrop, rgba(0, 0, 0, 0.6));
+    --mtc-accent: var(--moderntw-accent, var(--mtc-auto-accent, #3b82f6));
+    --mtc-danger: var(--moderntw-danger, var(--mtc-auto-danger, #ef4444));
+  }
+
+  #moderntw-confirm-modal[data-variant="danger"] {
+    --mtc-tone: var(--mtc-danger);
+    --mtc-tone-soft: rgba(220, 38, 38, 0.12);
+  }
+
+  @supports (color: color-mix(in srgb, red 50%, blue)) {
+    #moderntw-confirm-modal,
+    #moderntw-confirm-modal[data-variant="danger"] {
+      --mtc-tone-soft: color-mix(in srgb, var(--mtc-tone) 14%, transparent);
+    }
+
+    /* On a dark page the panel is the page colour, a little lighter. */
+    #moderntw-confirm-modal[data-theme-applied="dark"] {
+      --mtc-surface: var(--moderntw-surface, color-mix(in srgb, var(--mtc-auto-page, #111827) 90%, white));
+      --mtc-hover: var(--moderntw-hover, color-mix(in srgb, var(--mtc-auto-page, #111827) 80%, white));
+      --mtc-border: var(--moderntw-border, color-mix(in srgb, var(--mtc-auto-page, #111827) 68%, white));
+    }
+  }
+<% if config.css_variables.present? %>
+
+  /* From config/initializers/moderntw_confirms.rb */
+  #moderntw-confirm-modal { <%= config.css_variables %> }
+<% end %>
+
+  /* Open and close animation */
   #moderntw-confirm-modal {
     transition: opacity 200ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
     will-change: opacity;
@@ -93,16 +149,17 @@
     opacity: 0;
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    #moderntw-confirm-modal,
+    #moderntw-confirm-modal [data-modal-panel] {
+      transition: none;
+    }
+  }
+
   @supports (backdrop-filter: blur(0px)) or (-webkit-backdrop-filter: blur(0px)) {
     #moderntw-confirm-modal [data-modal-backdrop] > div {
       -webkit-backdrop-filter: blur(10px);
       backdrop-filter: blur(10px);
-    }
-  }
-
-  @supports not ((backdrop-filter: blur(0px)) or (-webkit-backdrop-filter: blur(0px))) {
-    #moderntw-confirm-modal [data-modal-backdrop] > div {
-      background-color: rgba(17, 24, 39, 0.72);
     }
   }
 </style>
