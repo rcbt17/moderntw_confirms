@@ -1,6 +1,6 @@
 # Changelog
 
-## [1.2.0] - Unreleased
+## [1.2.0] - 2026-11-30
 
 ### Added
 - Themes. The modal is light on a light page and dark on a dark one. `config.theme` takes `:auto` (the default), `:light` or `:dark`.
