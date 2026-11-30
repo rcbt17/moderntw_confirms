@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>moderntw_confirms test</title>
+    <style>
+      /* The few Tailwind classes the modal needs to sit over the page. */
+      .hidden { display: none; }
+      .fixed { position: fixed; }
+      .absolute { position: absolute; }
+      .inset-0 { inset: 0; }
+      .flex { display: flex; }
+      .min-h-full { min-height: 100%; }
+      .items-center { align-items: center; }
+      .justify-center { justify-content: center; }
+      .max-w-md { max-width: 28rem; }
+      .w-full { width: 100%; }
+      [data-modal-panel] { background: white; position: relative; }
+      body { margin: 0; }
+      <% if params[:primary] %>:root { --color-primary: #7c3aed; }<% end %>
+    </style>
+    <script type="module" src="/turbo.js"></script>
+    <script type="module" src="/moderntw_confirms.js"></script>
+  </head>
+  <body>
+    <div id="wrapper" style="min-height: 100vh; <%= "background: #0f172a; color: white;" if params[:bg] == "dark" %>">
+      <a id="delete-link" href="/items/1" data-turbo-method="delete"
+         data-turbo-confirm="Delete this item?">Delete</a>
+
+      <form action="/items/2" method="post">
+        <input type="hidden" name="_method" value="delete">
+        <button id="remove-button" data-turbo-confirm="Remove it?">Remove</button>
+      </form>
+
+      <form id="edit-form" action="/items/3" method="post" data-turbo-confirm="Save changes?">
+        <input type="hidden" name="_method" value="patch">
+        <input type="text" id="name-field" name="name">
+        <input type="submit" id="save-button" value="Save">
+      </form>
+
+      <form id="filter-form" action="/items/4" method="post" data-turbo-confirm="Apply filter?">
+        <input type="hidden" name="_method" value="patch">
+      </form>
+      <button type="button" id="filter-button"
+              onclick="document.getElementById('filter-form').requestSubmit()">Filter</button>
+
+      <a id="preset-link" href="/items/5" data-turbo-method="patch"
+         data-turbo-confirm="Open the dropdown and load a preset?">Preset</a>
+
+      <a id="romanian-link" href="/items/6" data-turbo-method="delete"
+         data-turbo-confirm="Sigur vrei sa stergi acest element?">Sterge</a>
+
+      <a id="romanian-danger-link" href="/items/7" data-turbo-method="delete"
+         data-moderntw-variant="danger"
+         data-turbo-confirm="Sigur vrei sa stergi acest element?">Sterge</a>
+
+      <a id="calm-delete-link" href="/items/8" data-turbo-method="delete"
+         data-moderntw-variant="default"
+         data-turbo-confirm="Delete the draft?">Delete draft</a>
+
+      <a id="worded-link" href="/items/9" data-turbo-method="patch"
+         data-turbo-confirm="The invoice goes to the customer today."
+         data-moderntw-title="Send invoice"
+         data-moderntw-confirm-text="Send"
+         data-moderntw-cancel-text="Not yet">Send</a>
+
+      <form action="/items/10" method="post">
+        <input type="hidden" name="_method" value="patch">
+        <button id="indigo-button" style="background: #4f46e5; color: white;"
+                data-turbo-confirm="Archive it?">Archive</button>
+        <button id="yellow-button" style="background: #facc15;"
+                data-turbo-confirm="Mark as pending?">Pending</button>
+        <button id="grey-button" style="background: #e5e7eb;"
+                data-turbo-confirm="Archive it?">Archive quietly</button>
+        <button id="black-delete-button" style="background: #111827; color: white;"
+                data-turbo-confirm="Delete it?">Delete</button>
+        <button id="red-delete-button" style="background: #b91c1c; color: white;"
+                data-turbo-confirm="Delete it?">Delete</button>
+      </form>
+
+      <ul id="hits"><% @hits.each do |hit| %><li><%= hit %></li><% end %></ul>
+      <p id="api-result"></p>
+    </div>
+
+    <%= render @partial %>
+  </body>
+</html>

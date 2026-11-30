@@ -1,24 +1,18 @@
 ModerntwConfirms.configure do |config|
-  # Customize the Tailwind classes for the modal components
-  # These are the default values - modify them to match your design system
+  # :auto makes the modal light on a light page and dark on a dark one.
+  # :light and :dark pin it to one look.
+  # config.theme = :auto
 
-  # Background overlay classes
-  config.backdrop_class = "bg-black bg-opacity-50"
+  # The confirm button takes its colour from the page: from the button that
+  # was clicked if it is a filled one, otherwise from your app's
+  # --color-primary. Set a CSS colour here to fix it instead.
+  # config.accent_color = "#4f46e5"
+  # config.danger_color = "#dc2626"
 
-  # Modal container classes
-  config.modal_class = "bg-white rounded-lg shadow-xl"
-
-  # Confirm button classes
-  config.confirm_button_class = "bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-4 rounded"
-
-  # Cancel button classes
-  config.cancel_button_class = "bg-gray-300 hover:bg-gray-400 text-gray-800 font-semibold py-2 px-4 rounded"
-
-  # You can also add custom classes for specific use cases:
-  # For delete confirmations, you might want red buttons:
-  # config.delete_confirm_button_class = "bg-red-500 hover:bg-red-600 text-white font-semibold py-2 px-4 rounded"
-
-  # Use Tailwind modal confirms on mobile devices (defaults to native mobile confirms)
-  # Set to true if you prefer the custom modal experience on phones and tablets
+  # Phones get the browser's own confirm dialog by default.
+  # Set this to true to show the modal there as well.
   # config.enable_on_mobile = true
 end
+
+# Everything else about the modal's look is in
+# app/views/shared/_moderntw_confirms_modal.html.erb
